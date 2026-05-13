@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { Upload, Calendar, MapPin, Tag, Users, IndianRupee, Clock, Image as ImageIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
-
+import { createEvent } from "../services/api";
 export default function CreateEvent() {
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -20,22 +20,38 @@ export default function CreateEvent() {
     imageUrl: '',
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setIsSubmitting(true);
 
-    // Simulate API call
-    setTimeout(() => {
-      setIsSubmitting(false);
-      toast.success('Event created successfully!');
-      navigate('/events');
-    }, 1500);
-  };
+  try {
+ await createEvent({
+  ...formData,
+  price: Number(formData.price),
+  capacity: Number(formData.capacity),
+  availableSeats: Number(formData.capacity),
+  status: "ACTIVE",
+});
+
+    toast.success("Event created successfully!");
+    navigate("/events");
+
+  } catch (err) {
+    toast.error("Error creating event");
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+console.log("Sending data:", {
+  ...formData,
+  price: Number(formData.price),
+  capacity: Number(formData.capacity),
+});
 
   return (
     <div className="min-h-screen bg-gray-50 pt-24 pb-20">

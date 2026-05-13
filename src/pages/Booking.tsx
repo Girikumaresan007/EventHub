@@ -2,18 +2,33 @@ import React from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { CheckCircle2, CreditCard, ShieldCheck, ArrowLeft, Info, Calendar } from 'lucide-react';
-import { MOCK_EVENTS } from '../mockData';
+import { getEventById } from "../services/api";
 import { formatCurrency, formatDate } from '../lib/utils';
 import { toast } from 'sonner';
 
 export default function Booking() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const event = MOCK_EVENTS.find((e) => e.id === id);
+const [event, setEvent] = React.useState(null);
+
+React.useEffect(() => {
+  loadEvent();
+}, [id]);
+
+const loadEvent = async () => {
+  try {
+    const data = await getEventById(Number(id));
+    setEvent(data);
+  } catch (err) {
+    console.error(err);
+  }
+};
   const [step, setStep] = React.useState(1);
   const [isProcessing, setIsProcessing] = React.useState(false);
 
-  if (!event) return null;
+ if (!event) {
+  return <div className="text-center mt-20 text-xl">Loading...</div>;
+}
 
   const handleNext = () => setStep(step + 1);
   const handleBack = () => setStep(step - 1);

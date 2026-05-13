@@ -1,14 +1,31 @@
-import { motion } from 'motion/react';
+import React from 'react';
+import { motion } from 'framer-motion'; 
 import { ArrowRight, Search, MapPin, Calendar, Star, Shield, Zap } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { MOCK_EVENTS } from '../mockData';
 import EventCard from '../components/EventCard';
 import { useAuth } from '../contexts/AuthContext';
-
+import { getEvents } from "../services/api";
 export default function Home() {
-  const featuredEvents = MOCK_EVENTS.slice(0, 3);
   const { isAdmin } = useAuth();
+ const [featuredEvents, setFeaturedEvents] = React.useState([]);
+  React.useEffect(() => {
+    loadFeaturedEvents();
+  }, []);
 
+  const loadFeaturedEvents = async () => {
+    try {
+      const data = await getEvents();
+
+      const latest = data
+        .sort((a, b) => b.id - a.id) // latest events first
+        .slice(0, 3); // only 3
+
+      setFeaturedEvents(latest);
+
+    } catch (err) {
+      console.error(err);
+    }
+  };
   return (
     <div className="flex flex-col">
       {/* Hero Section */}

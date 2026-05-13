@@ -2,25 +2,31 @@ import React from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { MapPin, Calendar, Users, Clock, Share2, Heart, ArrowLeft, ShieldCheck, CheckCircle2 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { MOCK_EVENTS } from '../mockData';
+import { getEventById } from "../services/api";
 import { formatCurrency, formatDate } from '../lib/utils';
 import { toast } from 'sonner';
 
 export default function EventDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const event = MOCK_EVENTS.find((e) => e.id === id);
+const [event, setEvent] = React.useState(null);
 
-  if (!event) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-4">
-        <h2 className="text-2xl font-bold mb-4">Event not found</h2>
-        <Link to="/events" className="text-indigo-600 font-bold hover:underline">
-          Back to Events
-        </Link>
-      </div>
-    );
+React.useEffect(() => {
+  loadEvent();
+}, []);
+
+const loadEvent = async () => {
+  try {
+const data = await getEventById(Number(id));
+    setEvent(data);
+  } catch (err) {
+    console.error("Error loading event", err);
   }
+};
+
+ if (!event) {
+  return <div className="text-center mt-20 text-xl">Loading...</div>;
+}
 
   const isSoldOut = event.availableSeats === 0 || event.status === 'SOLD_OUT';
 
